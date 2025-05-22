@@ -11,12 +11,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.commit.syndicate.commitsyndicate.model.CartItem
+import org.commit.syndicate.commitsyndicate.state.CartState
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CartScreen(
     onBackClick: () -> Unit,
-    onConfirmOrder: () -> Unit
+    onConfirmOrder: () -> Unit,
+    cartState: CartState
 ) {
     Scaffold(
         topBar = {
@@ -32,13 +36,30 @@ fun CartScreen(
                 .padding(padding)
                 .padding(16.dp)
         ) {
-            // Demo cart items
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(demoCartItems) { item ->
-                    CartItemRow(item)
+            if (cartState.items.isEmpty()) {
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "Your cart is empty",
+                        fontSize = 18.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                    )
+                }
+            } else {
+                // Cart items
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(cartState.items) { item ->
+                        CartItemRow(
+                            item = item,
+                            onIncrement = { cartState.addItem(item.id, item.name, item.price) },
+                            onDecrement = { cartState.removeItem(item.id) }
+                        )
+                    }
                 }
             }
 
@@ -60,14 +81,14 @@ fun CartScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text("Subtotal")
-                        Text("$180.00")
+                        Text("$${cartState.subtotal.roundToTwoDecimals()}")
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text("Tax")
-                        Text("$18.00")
+                        Text("$${cartState.tax.roundToTwoDecimals()}")
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
@@ -79,7 +100,7 @@ fun CartScreen(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "$198.00",
+                            "$${cartState.total.roundToTwoDecimals()}",
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -108,7 +129,8 @@ fun CartScreen(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary
-                    )
+                    ),
+                    enabled = cartState.items.isNotEmpty()
                 ) {
                     Text("Confirm Order")
                 }
@@ -118,7 +140,11 @@ fun CartScreen(
 }
 
 @Composable
-private fun CartItemRow(item: DemoCartItem) {
+private fun CartItemRow(
+    item: CartItem,
+    onIncrement: () -> Unit,
+    onDecrement: () -> Unit
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -133,20 +159,37 @@ private fun CartItemRow(item: DemoCartItem) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.name,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
-                Text(
-                    text = "Quantity: ${item.quantity}",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    IconButton(
+                        onClick = onDecrement,
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Text("-")
+                    }
+                    Text(
+                        text = item.quantity.toString(),
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                    )
+                    IconButton(
+                        onClick = onIncrement,
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Text("+")
+                    }
+                }
             }
             Text(
-                text = "$${item.price}",
+                text = "$${(item.price * item.quantity).roundToTwoDecimals()}",
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
                 color = MaterialTheme.colorScheme.primary
@@ -155,13 +198,12 @@ private fun CartItemRow(item: DemoCartItem) {
     }
 }
 
-private data class DemoCartItem(
-    val name: String,
-    val quantity: Int,
-    val price: Double
-)
-
-private val demoCartItems = listOf(
-    DemoCartItem("Breakfast Combo Yiros", 2, 137.00),
-    DemoCartItem("Chicken Yiros", 1, 43.00)
-) 
+private fun Double.roundToTwoDecimals(): String {
+    val rounded = (this * 100.0).roundToInt() / 100.0
+    return if (rounded == rounded.toLong().toDouble()) {
+        "${rounded.toLong()}.00"
+    } else {
+        val decimal = ((rounded * 100).toLong() % 100).toString().padStart(2, '0')
+        "${rounded.toLong()}.$decimal"
+    }
+} 

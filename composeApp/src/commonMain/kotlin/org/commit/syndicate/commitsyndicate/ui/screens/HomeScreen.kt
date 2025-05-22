@@ -20,12 +20,14 @@ import org.commit.syndicate.commitsyndicate.model.MenuItems
 import org.commit.syndicate.commitsyndicate.model.NavigationItems
 import org.commit.syndicate.commitsyndicate.component.CustomNavigationDrawerItem
 import org.commit.syndicate.commitsyndicate.component.MenuContent
+import org.commit.syndicate.commitsyndicate.state.CartState
 import org.commit.syndicate.commitsyndicate.ui.theme.MainTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    onViewCartClick: () -> Unit = {}
+    onViewCartClick: () -> Unit = {},
+    cartState: CartState = CartState(),
 ) {
     var selectedNavItem by remember { mutableStateOf(NavigationItems.items.first()) }
     var searchQuery by remember { mutableStateOf("") }
@@ -143,6 +145,11 @@ fun HomeScreen(
                         items = displayedItems,
                         onItemClick = { item ->
                             cartItems = cartItems + item
+                            cartState.addItem(
+                                id = item.id,
+                                name = item.name,
+                                price = item.price
+                            )
                         }
                     )
                 }
