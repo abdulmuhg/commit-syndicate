@@ -110,9 +110,9 @@ fun HomeScreen(
                                 .padding(horizontal = 20.dp)
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
+                                .clickable(enabled = true, onClick = onViewCartClick)
                                 .background(MaterialTheme.colorScheme.primary)
-                                .padding(vertical = 12.dp)
-                                .clickable(enabled = true, onClick = onViewCartClick),
+                                .padding(vertical = 12.dp),
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
