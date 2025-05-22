@@ -1,24 +1,27 @@
-package org.commit.syndicate.commitsyndicate.component
+package org.commit.syndicate.commitsyndicate.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.commit.syndicate.commitsyndicate.model.MenuItem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MenuItemCard(
-    item: MenuItem,
-    modifier: Modifier = Modifier,
-    onItemClick: () -> Unit = {}
+    name: String,
+    description: String,
+    price: String,
+    onAddToCart: () -> Unit = {},
+    modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier
@@ -31,36 +34,18 @@ fun MenuItemCard(
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
         ),
-        onClick = onItemClick
+        onClick = onAddToCart,
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            // Image container (60% of height)
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(0.6f)
                     .background(Color(0xFFF1F5F9))
             ) {
-                if (item.isTrending) {
-                    Surface(
-                        modifier = Modifier
-                            .padding(12.dp)
-                            .align(Alignment.TopStart),
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
-                    ) {
-                        Text(
-                            "TRENDING NOW",
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-                
                 // Placeholder for image
                 Box(
                     modifier = Modifier
@@ -70,8 +55,7 @@ fun MenuItemCard(
                         .background(Color.Gray.copy(alpha = 0.1f))
                 )
             }
-            
-            // Content container (40% of height)
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -79,36 +63,33 @@ fun MenuItemCard(
                     .padding(20.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                if (description.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        item.name,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    
-                    Spacer(Modifier.height(8.dp))
-                    
-                    Text(
-                        item.description,
+                        text = description,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
                 }
-                
+                Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "$${item.price}",
+                        text = "S$ $price",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    
                     Button(
-                        onClick = onItemClick,
+                        onClick = onAddToCart,
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary
@@ -117,6 +98,7 @@ fun MenuItemCard(
                         Text("Add to Cart")
                     }
                 }
+                Spacer(modifier = Modifier.height(8.dp))
             }
         }
     }

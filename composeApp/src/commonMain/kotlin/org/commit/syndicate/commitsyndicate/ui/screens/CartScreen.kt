@@ -3,136 +3,122 @@ package org.commit.syndicate.commitsyndicate.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.commit.syndicate.commitsyndicate.model.CartItem
 import org.commit.syndicate.commitsyndicate.state.CartState
-import kotlin.math.roundToInt
+import kotlin.math.round
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CartScreen(
     onBackClick: () -> Unit,
-    onConfirmOrder: () -> Unit,
+    onCheckoutClick: () -> Unit,
     cartState: CartState
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("Your Cart") },
-                navigationIcon = {}
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                }
             )
         }
     ) { padding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
+            modifier = Modifier.fillMaxSize().padding(padding)
         ) {
             if (cartState.items.isEmpty()) {
                 Box(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         "Your cart is empty",
-                        fontSize = 18.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                        style = MaterialTheme.typography.titleLarge
                     )
                 }
             } else {
                 // Cart items
                 LazyColumn(
                     modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(cartState.items) { item ->
                         CartItemRow(
                             item = item,
-                            onIncrement = { cartState.addItem(item.id, item.name, item.price) },
-                            onDecrement = { cartState.removeItem(item.id) }
+                            onIncrement = { cartState.addItem(item.dish_name, item.price) },
+                            onDecrement = { cartState.removeItem(item.dish_name) }
                         )
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Total section
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp)
+                // Order summary
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shadowElevation = 8.dp,
+                    tonalElevation = 2.dp
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                    Column(
+                        modifier = Modifier.padding(16.dp)
                     ) {
-                        Text("Subtotal")
-                        Text("$${cartState.subtotal.roundToTwoDecimals()}")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Subtotal")
+                            Text("S$ ${cartState.subtotal.roundToTwoDecimals()}")
+                        }
+                        
+                        Spacer(modifier = Modifier.height(4.dp))
+                        
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Tax (10%)")
+                            Text("S$ ${cartState.tax.roundToTwoDecimals()}")
+                        }
+                        
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Divider()
+                        Spacer(modifier = Modifier.height(8.dp))
+                        
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                "Total",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                "S$ ${cartState.total.roundToTwoDecimals()}",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                        
+                        Spacer(modifier = Modifier.height(16.dp))
+                        
+                        Button(
+                            onClick = onCheckoutClick,
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = cartState.items.isNotEmpty()
+                        ) {
+                            Text("Proceed to Checkout")
+                        }
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Tax")
-                        Text("$${cartState.tax.roundToTwoDecimals()}")
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            "Total",
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            "$${cartState.total.roundToTwoDecimals()}",
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedButton(
-                    modifier = Modifier.weight(1f),
-                    onClick = onBackClick,
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Text("Back")
-                }
-
-                Spacer(Modifier.width(48.dp))
-
-                Button(
-                    onClick = onConfirmOrder,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
-                    ),
-                    enabled = cartState.items.isNotEmpty()
-                ) {
-                    Text("Confirm Order")
                 }
             }
         }
@@ -145,65 +131,48 @@ private fun CartItemRow(
     onIncrement: () -> Unit,
     onDecrement: () -> Unit
 ) {
-    Card(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        shape = RoundedCornerShape(12.dp)
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = item.name,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    IconButton(
-                        onClick = onDecrement,
-                        modifier = Modifier.size(24.dp)
-                    ) {
-                        Text("-")
-                    }
-                    Text(
-                        text = item.quantity.toString(),
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                    )
-                    IconButton(
-                        onClick = onIncrement,
-                        modifier = Modifier.size(24.dp)
-                    ) {
-                        Text("+")
-                    }
-                }
-            }
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "$${(item.price * item.quantity).roundToTwoDecimals()}",
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
+                text = item.dish_name,
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Text(
+                text = "S$ ${item.price}",
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary
             )
+        }
+        
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            IconButton(onClick = onDecrement) {
+                Icon(Icons.Default.Remove, contentDescription = "Remove one")
+            }
+            Text(
+                text = item.quantity.toString(),
+                style = MaterialTheme.typography.titleMedium
+            )
+            IconButton(onClick = onIncrement) {
+                Icon(Icons.Default.Add, contentDescription = "Add one")
+            }
         }
     }
 }
 
 private fun Double.roundToTwoDecimals(): String {
-    val rounded = (this * 100.0).roundToInt() / 100.0
+    val rounded = round(this * 100) / 100
     return if (rounded == rounded.toLong().toDouble()) {
         "${rounded.toLong()}.00"
     } else {
-        val decimal = ((rounded * 100).toLong() % 100).toString().padStart(2, '0')
-        "${rounded.toLong()}.$decimal"
+        rounded.toString().let { 
+            if (it.split(".")[1].length == 1) "${it}0" else it 
+        }
     }
 } 

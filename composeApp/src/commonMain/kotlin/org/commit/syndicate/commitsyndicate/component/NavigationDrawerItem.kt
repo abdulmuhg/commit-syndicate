@@ -13,11 +13,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.commit.syndicate.commitsyndicate.model.NavigationItem
 
 @Composable
 fun CustomNavigationDrawerItem(
-    item: NavigationItem,
+    item: String,
     selected: Boolean,
     onItemClick: () -> Unit
 ) {
@@ -38,19 +37,18 @@ fun CustomNavigationDrawerItem(
         // Icon placeholder (32x32)
         Box(
             modifier = Modifier
-                .size(32.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color.Gray.copy(alpha = 0.1f)),
+                .size(16.dp)
+                .clip(RoundedCornerShape(8.dp)),
             contentAlignment = Alignment.Center
         ) {
             // TODO: Replace with actual icon loading
         }
 
         Text(
-            text = item.title,
+            text = item,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
         )
     }
-} 
+}

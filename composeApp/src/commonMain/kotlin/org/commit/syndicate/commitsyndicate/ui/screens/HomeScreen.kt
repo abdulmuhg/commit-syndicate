@@ -3,6 +3,9 @@ package org.commit.syndicate.commitsyndicate.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
@@ -15,143 +18,124 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.commit.syndicate.commitsyndicate.model.MenuItem
-import org.commit.syndicate.commitsyndicate.model.MenuItems
-import org.commit.syndicate.commitsyndicate.model.NavigationItems
 import org.commit.syndicate.commitsyndicate.component.CustomNavigationDrawerItem
-import org.commit.syndicate.commitsyndicate.component.MenuContent
+import org.commit.syndicate.commitsyndicate.ui.components.MenuItemCard
+import org.commit.syndicate.commitsyndicate.viewmodel.MenuViewModel
 import org.commit.syndicate.commitsyndicate.state.CartState
 import org.commit.syndicate.commitsyndicate.ui.theme.MainTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    onViewCartClick: () -> Unit = {},
-    cartState: CartState = CartState(),
+    viewModel: MenuViewModel,
+    cartState: CartState,
+    onViewCartClick: () -> Unit = {}
 ) {
-    var selectedNavItem by remember { mutableStateOf(NavigationItems.items.first()) }
+    val categories by viewModel.categories.collectAsState()
+    val selectedCategory by viewModel.selectedCategory.collectAsState()
     var searchQuery by remember { mutableStateOf("") }
-    var cartItems by remember { mutableStateOf(listOf<MenuItem>()) }
+
+    val menuItems by viewModel.menuItems.collectAsState()
 
     MainTheme {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
-        ) {
-            Row(modifier = Modifier.fillMaxSize()) {
-                // Navigation Drawer
-                Surface(
-                    modifier = Modifier
-                        .width(280.dp)
-                        .fillMaxHeight(),
-                    color = MaterialTheme.colorScheme.surface,
-                    shadowElevation = 1.dp
-                ) {
-                    Column(
-                        modifier = Modifier.padding(vertical = 16.dp)
-                    ) {
-                        // Logo
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 20.dp)
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color(0xFFF1F5F9))
-                        )
+        PermanentNavigationDrawer(
+            drawerContent = {
+                PermanentDrawerSheet(Modifier.width(240.dp).padding(bottom = 16.dp)) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "Your Awesome Restaurant Menu Here!",
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
 
-                        Text(
-                            "Your Awesome Restaurant Menu Here!",
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        // Search
-                        OutlinedTextField(
-                            value = searchQuery,
-                            onValueChange = { searchQuery = it },
-                            placeholder = { Text("Search") },
-                            modifier = Modifier
-                                .padding(horizontal = 20.dp)
-                                .fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Default.Search,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                )
-                            },
-                            singleLine = true,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedBorderColor = Color(0xFFE2E8F0),
-                                focusedBorderColor = MaterialTheme.colorScheme.primary
-                            )
-                        )
-
-                        Spacer(Modifier.height(24.dp))
-
-                        // Navigation Items
-                        NavigationItems.items.forEach { item ->
-                            CustomNavigationDrawerItem(
-                                item = item,
-                                selected = item == selectedNavItem,
-                                onItemClick = { selectedNavItem = item }
-                            )
-                        }
-
-                        Spacer(Modifier.weight(1f))
-
-                        // Cart Button
-                        Row(
-                            modifier = Modifier
-                                .padding(horizontal = 20.dp)
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.primary)
-                                .padding(vertical = 12.dp)
-                                .clickable(enabled = true, onClick = onViewCartClick),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                    // Search
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = { Text("Search") },
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        leadingIcon = {
                             Icon(
-                                Icons.Default.ShoppingCart,
-                                contentDescription = "View Cart",
-                                tint = Color.White
+                                Icons.Default.Search,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                             )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                "View Cart (${cartItems.size})",
-                                color = Color.White,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
+                        },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedBorderColor = Color(0xFFE2E8F0),
+                            focusedBorderColor = MaterialTheme.colorScheme.primary
+                        )
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    categories.forEach { category ->
+                        CustomNavigationDrawerItem(
+                            item = category,
+                            selected = category == selectedCategory,
+                            onItemClick = { viewModel.selectCategory(category) },
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+
+                    Row(
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primary)
+                            .padding(vertical = 12.dp)
+                            .clickable(enabled = true, onClick = onViewCartClick),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Default.ShoppingCart,
+                            contentDescription = "View Cart",
+                            tint = Color.White
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "View Cart (${cartState.totalItems})",
+                            color = Color.White,
+                            fontWeight = FontWeight.Medium
+                        )
                     }
                 }
+            }
+        ) {
+            selectedCategory?.let { category ->
+                val categoryItems = viewModel.getMenuItemsForCategory(category)
 
-                // Main Content Area
-                Box(modifier = Modifier.fillMaxSize()) {
-                    val displayedItems = when {
-                        searchQuery.isNotEmpty() -> MenuItems.items.filter {
-                            it.name.contains(searchQuery, ignoreCase = true) ||
-                                    it.description.contains(searchQuery, ignoreCase = true)
-                        }
-                        selectedNavItem.id == "for_you" -> MenuItems.getTrendingItems()
-                        else -> MenuItems.getItemsByCategory(selectedNavItem.id)
-                    }
+                Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
+                    Text(
+                        text = category,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
 
-                    MenuContent(
-                        selectedNavItem = selectedNavItem,
-                        items = displayedItems,
-                        onItemClick = { item ->
-                            cartItems = cartItems + item
-                            cartState.addItem(
-                                id = item.id,
-                                name = item.name,
-                                price = item.price
+                    Spacer(Modifier.height(24.dp))
+
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 300.dp),
+                        contentPadding = PaddingValues(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        items(categoryItems) { menuItem ->
+                            MenuItemCard(
+                                name = menuItem.dish_name,
+                                description = menuItem.description,
+                                price = menuItem.price,
+                                onAddToCart = {
+                                    cartState.addItem(menuItem.dish_name, menuItem.price)
+                                }
                             )
                         }
-                    )
+                    }
                 }
             }
         }
