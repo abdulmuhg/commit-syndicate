@@ -1,6 +1,7 @@
 package org.commit.syndicate.commitsyndicate.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -23,7 +24,9 @@ import org.commit.syndicate.commitsyndicate.ui.theme.MainTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    onViewCartClick: () -> Unit = {}
+) {
     var selectedNavItem by remember { mutableStateOf(NavigationItems.items.first()) }
     var searchQuery by remember { mutableStateOf("") }
     var cartItems by remember { mutableStateOf(listOf<MenuItem>()) }
@@ -104,7 +107,8 @@ fun HomeScreen() {
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(MaterialTheme.colorScheme.primary)
-                                .padding(vertical = 12.dp),
+                                .padding(vertical = 12.dp)
+                                .clickable(enabled = true, onClick = onViewCartClick),
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
