@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.commit.syndicate.commitsyndicate.model.CartItem
 import org.commit.syndicate.commitsyndicate.state.CartState
+import org.commit.syndicate.commitsyndicate.state.SnackbarManager
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -20,7 +21,8 @@ import kotlin.math.roundToInt
 fun CartScreen(
     onBackClick: () -> Unit,
     onConfirmOrder: () -> Unit,
-    cartState: CartState
+    cartState: CartState,
+    snackbarManager: SnackbarManager
 ) {
     Scaffold(
         topBar = {
@@ -56,8 +58,14 @@ fun CartScreen(
                     items(cartState.items) { item ->
                         CartItemRow(
                             item = item,
-                            onIncrement = { cartState.addItem(item.id, item.name, item.price) },
-                            onDecrement = { cartState.removeItem(item.id) }
+                            onIncrement = {
+                                cartState.addItem(item.id, item.name, item.price)
+                                snackbarManager.showMessage("Added 1 ${item.name}")
+                            },
+                            onDecrement = {
+                                cartState.removeItem(item.id)
+                                snackbarManager.showMessage("Removed 1 ${item.name}")
+                            }
                         )
                     }
                 }

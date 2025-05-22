@@ -21,6 +21,7 @@ import org.commit.syndicate.commitsyndicate.model.NavigationItems
 import org.commit.syndicate.commitsyndicate.component.CustomNavigationDrawerItem
 import org.commit.syndicate.commitsyndicate.component.MenuContent
 import org.commit.syndicate.commitsyndicate.state.CartState
+import org.commit.syndicate.commitsyndicate.state.SnackbarManager
 import org.commit.syndicate.commitsyndicate.ui.theme.MainTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -28,6 +29,7 @@ import org.commit.syndicate.commitsyndicate.ui.theme.MainTheme
 fun HomeScreen(
     onViewCartClick: () -> Unit = {},
     cartState: CartState = CartState(),
+    snackbarManager: SnackbarManager,
 ) {
     var selectedNavItem by remember { mutableStateOf(NavigationItems.items.first()) }
     var searchQuery by remember { mutableStateOf("") }
@@ -150,6 +152,8 @@ fun HomeScreen(
                                 name = item.name,
                                 price = item.price
                             )
+
+                            snackbarManager.showMessage("Added 1 ${item.name}")
                         }
                     )
                 }
