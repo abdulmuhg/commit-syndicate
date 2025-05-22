@@ -1,0 +1,7 @@
+TEAM_ID=
+
+PRODUCT_NAME=commitsyndicate
+PRODUCT_BUNDLE_IDENTIFIER=org.commit.syndicate.commitsyndicate.commitsyndicate$(TEAM_ID)
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=1.0
