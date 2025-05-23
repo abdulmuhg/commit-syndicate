@@ -8,12 +8,13 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.commit.syndicate.commitsyndicate.model.CartItem
 import org.commit.syndicate.commitsyndicate.state.CartState
+import org.commit.syndicate.commitsyndicate.state.SnackbarManager
 import kotlin.math.round
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -21,7 +22,8 @@ import kotlin.math.round
 fun CartScreen(
     onBackClick: () -> Unit,
     onCheckoutClick: () -> Unit,
-    cartState: CartState
+    cartState: CartState,
+    snackbarManager: SnackbarManager
 ) {
     Scaffold(
         topBar = {
@@ -57,9 +59,16 @@ fun CartScreen(
                 ) {
                     items(cartState.items) { item ->
                         CartItemRow(
+
                             item = item,
-                            onIncrement = { cartState.addItem(item.dish_name, item.price) },
-                            onDecrement = { cartState.removeItem(item.dish_name) }
+                            onIncrement = {
+                                cartState.addItem(item.dish_name, item.price)
+                                snackbarManager.showMessage("Added 1 ${item.dish_name}")
+                            },
+                            onDecrement = {
+                                cartState.removeItem(item.dish_name)
+                                snackbarManager.showMessage("Remove 1 ${item.dish_name}")
+                            }
                         )
                     }
                 }
@@ -80,9 +89,9 @@ fun CartScreen(
                             Text("Subtotal")
                             Text("S$ ${cartState.subtotal.roundToTwoDecimals()}")
                         }
-                        
+
                         Spacer(modifier = Modifier.height(4.dp))
-                        
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -90,11 +99,11 @@ fun CartScreen(
                             Text("Tax (10%)")
                             Text("S$ ${cartState.tax.roundToTwoDecimals()}")
                         }
-                        
+
                         Spacer(modifier = Modifier.height(8.dp))
                         Divider()
                         Spacer(modifier = Modifier.height(8.dp))
-                        
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -108,9 +117,9 @@ fun CartScreen(
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
-                        
+
                         Spacer(modifier = Modifier.height(16.dp))
-                        
+
                         Button(
                             onClick = onCheckoutClick,
                             modifier = Modifier.fillMaxWidth(),
@@ -147,7 +156,7 @@ private fun CartItemRow(
                 color = MaterialTheme.colorScheme.primary
             )
         }
-        
+
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -171,8 +180,8 @@ private fun Double.roundToTwoDecimals(): String {
     return if (rounded == rounded.toLong().toDouble()) {
         "${rounded.toLong()}.00"
     } else {
-        rounded.toString().let { 
-            if (it.split(".")[1].length == 1) "${it}0" else it 
+        rounded.toString().let {
+            if (it.split(".")[1].length == 1) "${it}0" else it
         }
     }
 } 

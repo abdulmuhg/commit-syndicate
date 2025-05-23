@@ -22,6 +22,7 @@ import org.commit.syndicate.commitsyndicate.component.CustomNavigationDrawerItem
 import org.commit.syndicate.commitsyndicate.ui.components.MenuItemCard
 import org.commit.syndicate.commitsyndicate.viewmodel.MenuViewModel
 import org.commit.syndicate.commitsyndicate.state.CartState
+import org.commit.syndicate.commitsyndicate.state.SnackbarManager
 import org.commit.syndicate.commitsyndicate.ui.theme.MainTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -29,7 +30,8 @@ import org.commit.syndicate.commitsyndicate.ui.theme.MainTheme
 fun HomeScreen(
     viewModel: MenuViewModel,
     cartState: CartState,
-    onViewCartClick: () -> Unit = {}
+    onViewCartClick: () -> Unit = {},
+    snackbarManager: SnackbarManager
 ) {
     val categories by viewModel.categories.collectAsState()
     val selectedCategory by viewModel.selectedCategory.collectAsState()
@@ -133,6 +135,7 @@ fun HomeScreen(
                                 imageUrl = menuItem.image_url,
                                 onAddToCart = {
                                     cartState.addItem(menuItem.dish_name, menuItem.price)
+                                    snackbarManager.showMessage("Added 1 ${menuItem.dish_name}")
                                 }
                             )
                         }
