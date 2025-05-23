@@ -1,7 +1,17 @@
 {
-    "buildCommand": "./gradlew :composeApp:wasmJsBrowserDistribution",
-    "outputDirectory": "composeApp/build/dist/wasmJs/productionExecutable",
-    "framework": "kotlin",
+    "version": 2,
+    "public": true,
+    "headers": [
+        {
+            "source": "/(.*)\\.wasm",
+            "headers": [
+                {
+                    "key": "Content-Type",
+                    "value": "application/wasm"
+                }
+            ]
+        }
+    ],
     "rewrites": [
         {
             "source": "/(.*)",
