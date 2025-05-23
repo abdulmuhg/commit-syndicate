@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 // Define our yiros shop color scheme
-private val BrandPrimaryColor = Color(0xFF7CB9E8)  // Light blue from the design
+private val BrandPrimaryColor = Color(0xFFED6300)  // Light blue from the design
 private val BrandSecondaryColor = Color(0xFF333333)  // Dark gray
 private val Background = Color(0xFFF5F5F5)  // Light gray background
 private val Surface = Color(0xFFFFFFFF)  // White surfaces
