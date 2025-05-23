@@ -43,7 +43,7 @@ class WasmMenuApi : MenuApi {
             } else {
                 val text = response.text().await<JsString>().toString()
                 println("Received JSON text: $text")
-                
+
                 try {
                     val jsonArray = json.parseToJsonElement(text).jsonArray
                     jsonArray.map { element ->
@@ -52,7 +52,8 @@ class WasmMenuApi : MenuApi {
                             price = obj["price"]?.toString()?.trim('"') ?: "",
                             description = obj["description"]?.toString()?.trim('"') ?: "",
                             category = obj["category"]?.toString()?.trim('"') ?: "",
-                            dish_name = obj["dish_name"]?.toString()?.trim('"') ?: ""
+                            dish_name = obj["dish_name"]?.toString()?.trim('"') ?: "",
+                            image_url = "${obj["dish_name"]?.toString()?.trim('"')?.replace(" ", "%20")}"
                         )
                     }
                 } catch (e: Exception) {

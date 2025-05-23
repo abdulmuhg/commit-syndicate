@@ -130,6 +130,7 @@ fun HomeScreen(
                                 name = menuItem.dish_name,
                                 description = menuItem.description,
                                 price = menuItem.price,
+                                imageUrl = menuItem.image_url,
                                 onAddToCart = {
                                     cartState.addItem(menuItem.dish_name, menuItem.price)
                                 }

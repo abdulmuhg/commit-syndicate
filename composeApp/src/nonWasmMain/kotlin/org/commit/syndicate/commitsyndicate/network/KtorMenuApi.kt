@@ -20,6 +20,9 @@ class KtorMenuApi : MenuApi {
     }
 
     override suspend fun getMenuItems(): List<MenuItem> {
-        return client.get("https://commitsyndicate.onrender.com/res_details").body()
+        val items: List<MenuItem> = client.get("https://commitsyndicate.onrender.com/res_details").body()
+        return items.map { item ->
+            item.copy(image_url = "${item.dish_name.replace(" ", "%20")}.jpg")
+        }
     }
 } 
