@@ -110,7 +110,7 @@ fun MenuItemCard(
                         onClick = onAddToCart, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary
                         ),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                     ) {
                         Text("Add to Cart")
                     }
