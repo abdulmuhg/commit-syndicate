@@ -3,6 +3,7 @@ package org.commit.syndicate.commitsyndicate.ui.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
@@ -87,7 +88,7 @@ fun CartScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text("Subtotal")
-                            Text("S$ ${cartState.subtotal.roundToTwoDecimals()}")
+                            Text("$ ${cartState.subtotal.roundToTwoDecimals()}")
                         }
 
                         Spacer(modifier = Modifier.height(4.dp))
@@ -97,7 +98,7 @@ fun CartScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text("Tax (10%)")
-                            Text("S$ ${cartState.tax.roundToTwoDecimals()}")
+                            Text("$ ${cartState.tax.roundToTwoDecimals()}")
                         }
 
                         Spacer(modifier = Modifier.height(8.dp))
@@ -113,7 +114,7 @@ fun CartScreen(
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Text(
-                                "S$ ${cartState.total.roundToTwoDecimals()}",
+                                "$ ${cartState.total.roundToTwoDecimals()}",
                                 style = MaterialTheme.typography.titleMedium
                             )
                         }
@@ -123,7 +124,8 @@ fun CartScreen(
                         Button(
                             onClick = onCheckoutClick,
                             modifier = Modifier.fillMaxWidth(),
-                            enabled = cartState.items.isNotEmpty()
+                            enabled = cartState.items.isNotEmpty(),
+                            shape = RoundedCornerShape(12.dp)
                         ) {
                             Text("Proceed to Checkout")
                         }
@@ -151,7 +153,7 @@ private fun CartItemRow(
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                text = "S$ ${item.price}",
+                text = "$ ${item.price}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary
             )

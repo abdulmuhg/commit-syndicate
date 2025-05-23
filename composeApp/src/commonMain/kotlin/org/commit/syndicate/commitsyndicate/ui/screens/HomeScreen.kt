@@ -88,9 +88,9 @@ fun HomeScreen(
                             .padding(horizontal = 20.dp)
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
+                            .clickable(enabled = true, onClick = onViewCartClick)
                             .background(MaterialTheme.colorScheme.primary)
-                            .padding(vertical = 12.dp)
-                            .clickable(enabled = true, onClick = onViewCartClick),
+                            .padding(vertical = 12.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -122,7 +122,7 @@ fun HomeScreen(
                     Spacer(Modifier.height(24.dp))
 
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 300.dp),
+                        columns = GridCells.Adaptive(minSize = 240.dp),
                         contentPadding = PaddingValues(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)

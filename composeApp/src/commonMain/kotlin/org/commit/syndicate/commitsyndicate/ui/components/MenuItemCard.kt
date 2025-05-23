@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.commit.syndicate.commitsyndicate.resources.HackyResources
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -27,7 +28,7 @@ fun MenuItemCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.width(320.dp).height(400.dp),
+        modifier = modifier.width(320.dp),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -38,10 +39,10 @@ fun MenuItemCard(
         onClick = onAddToCart,
     ) {
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = modifier.fillMaxWidth()
         ) {
             Box(
-                modifier = Modifier.fillMaxWidth().weight(0.6f).background(Color(0xFFF1F5F9))
+                modifier = Modifier.fillMaxWidth().aspectRatio(.9f).background(Color(0xFFF1F5F9))
             ) {
                 if (imageUrl.isNotEmpty()) {
                     val validImageUrl =
@@ -77,7 +78,7 @@ fun MenuItemCard(
             }
 
             Column(
-                modifier = Modifier.fillMaxWidth().weight(0.4f).padding(20.dp),
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
@@ -88,7 +89,9 @@ fun MenuItemCard(
                     Text(
                         text = description,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 2
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -98,7 +101,7 @@ fun MenuItemCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "S$ $price",
+                        text = "$ $price",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -106,7 +109,8 @@ fun MenuItemCard(
                     Button(
                         onClick = onAddToCart, shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary
-                        )
+                        ),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text("Add to Cart")
                     }
